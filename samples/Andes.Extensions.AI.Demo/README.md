@@ -15,7 +15,7 @@ An interactive, Claude-Code-style console chat that exercises all four packages 
 
 ## Prerequisites
 
-- .NET SDK **10.0** or later.
+- .NET SDK **11.0** or later.
 - An Azure OpenAI resource with a chat deployment.
 
 The demo never sets `Temperature` — reasoning-model deployments reject non-default values.

@@ -4,12 +4,14 @@
 
 ## Prerequisites and installation
 
-- .NET SDK **10.0** or later (the library targets `net10.0`).
+- .NET SDK **10.0** or later (the library targets `net10.0` and `net11.0`).
 - Any `IChatClient` implementation — Azure OpenAI, OpenAI, Ollama, or a fake for tests.
 
 ```shell
 dotnet add package Andes.Extensions.AI
 ```
+
+Installing the package brings in `Microsoft.Extensions.AI` and `Microsoft.Extensions.AI.Abstractions` (>= 11.1.0). On `net10.0`, that also raises the transitive `Microsoft.Extensions.*` abstractions to 11.0.1; if your app references those packages directly at a 10.0.x version, raise them to 11.0.1 or later to avoid NU1605 (detected package downgrade).
 
 ## Build the pipeline
 

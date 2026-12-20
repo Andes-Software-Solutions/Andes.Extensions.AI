@@ -6,7 +6,7 @@
 [![Andes.Extensions.AI.UI](https://img.shields.io/nuget/v/Andes.Extensions.AI.UI.svg?logo=nuget&label=Andes.Extensions.AI.UI)](https://www.nuget.org/packages/Andes.Extensions.AI.UI)
 [![NuGet Publish](https://github.com/Andes-Software-Solutions/Andes.Extensions.AI/actions/workflows/nuget.yml/badge.svg)](https://github.com/Andes-Software-Solutions/Andes.Extensions.AI/actions/workflows/nuget.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](global.json)
+[![.NET 10 and 11](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512BD4?logo=dotnet)](global.json)
 
 Middleware extensions for [Microsoft.Extensions.AI](https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai): per-request and per-tool **token usage tracking**, and **streaming status propagation** for `IChatClient` pipelines.
 

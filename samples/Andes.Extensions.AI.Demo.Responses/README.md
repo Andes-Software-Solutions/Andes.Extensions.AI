@@ -16,7 +16,7 @@ An interactive console chat like the [main demo](../Andes.Extensions.AI.Demo/REA
 
 ## Prerequisites
 
-- .NET SDK **10.0** or later.
+- .NET SDK **11.0** or later.
 - An Azure OpenAI resource with a **reasoning-capable deployment** (gpt-5 family / o-series).
 
 Notes:

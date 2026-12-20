@@ -11,14 +11,14 @@ This guide covers installation, how classification and usage capture work, the d
 
 ## Prerequisites and installation
 
-- .NET SDK **10.0** or later (the package targets `net10.0`).
+- .NET SDK **10.0** or later (the package targets `net10.0` and `net11.0`).
 - The core pipeline from [Getting started](getting-started.md) — `UseToolTracking()` before `UseFunctionInvocation()`.
 
 ```shell
 dotnet add package Andes.Extensions.AI.Agent
 ```
 
-Installing the package brings in the core `Andes.Extensions.AI` package (>= 0.15.0) and [`Microsoft.Agents.AI`](https://www.nuget.org/packages/Microsoft.Agents.AI) (>= 1.28.0, stable).
+Installing the package brings in the core `Andes.Extensions.AI` package (>= 0.16.0) and [`Microsoft.Agents.AI`](https://www.nuget.org/packages/Microsoft.Agents.AI) (>= 1.29.0, stable).
 
 ## Quickstart
 
