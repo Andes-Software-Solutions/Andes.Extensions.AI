@@ -42,7 +42,7 @@ After changing code, run the matching reviewer on the diff: `andes-csharp-code-r
 
 ## About this repository
 
-**Andes.Extensions.AI** is a C#/.NET solution that ships four NuGet packages of composable **Microsoft.Extensions.AI `IChatClient` middlewares**: **`Andes.Extensions.AI`** (core), **`Andes.Extensions.AI.Mcp`** (MCP satellite), **`Andes.Extensions.AI.Agent`** (Agent Framework satellite), and **`Andes.Extensions.AI.UI`** (UI status-contract satellite). All target `net10.0` with C# 14.
+**Andes.Extensions.AI** is a C#/.NET solution that ships four NuGet packages of composable **Microsoft.Extensions.AI `IChatClient` middlewares**: **`Andes.Extensions.AI`** (core), **`Andes.Extensions.AI.Mcp`** (MCP satellite), **`Andes.Extensions.AI.Agent`** (Agent Framework satellite), and **`Andes.Extensions.AI.UI`** (UI status-contract satellite). All multi-target `net10.0` and `net11.0` and build with the .NET 11 SDK (C# 15; the source stays C# 14-compatible so the `net10.0` build keeps compiling).
 
 The core middleware is **tool tracking** (`ToolTrackingChatClient` + `UseToolTracking()`):
 
@@ -76,15 +76,15 @@ Privacy invariant: progress events and reports never carry prompt content, tool 
 - `tests\Andes.Extensions.AI.Agent.Integration.Test\` — Agent satellite Azure OpenAI tests; links `AzureOpenAIFixture.cs` and the shared gitignored `appsettings.integration.json`; the inner agent runs over a raw (untracked) chat client built from the fixture settings.
 - `tests\Andes.Extensions.AI.TestMcpServer\` — stdio MCP console server ("Andes Test MCP": `echo`, `add`, `count_down`) used by the MCP integration tests via `ProjectReference` + `dotnet <dll>`.
 - `samples\Andes.Extensions.AI.Demo\` — interactive Spectre.Console chat exercising all four packages over Azure OpenAI Chat Completions (gitignored `appsettings.json`, copy the sample file; `samples\Directory.Build.props` makes samples non-packable).
-- `samples\Andes.Extensions.AI.Demo.Responses\` — sibling demo over the **Azure OpenAI Responses API** with stable packages only: plain `OpenAIClient` against the OpenAI-v1-compatible endpoint (`{endpoint}/openai/v1`), `GetResponsesClient().AsIChatClient(deployment)`, `ChatOptions.Reasoning` with `Output = ReasoningOutput.Full` (**not** `Summary` — M.E.AI.OpenAI 10.8.3 maps it to summary verbosity "concise", which gpt-5-series deployments reject; `Full` maps to "detailed"); needs a reasoning-capable deployment and `NoWarn OPENAI001` (the Responses surface is still `[Experimental]` in OpenAI 2.14). The demo renders a dim live tail of `AssistantStatusSnapshot.ReasoningText` under the status header.
+- `samples\Andes.Extensions.AI.Demo.Responses\` — sibling demo over the **Azure OpenAI Responses API** with stable packages only: plain `OpenAIClient` against the OpenAI-v1-compatible endpoint (`{endpoint}/openai/v1`), `GetResponsesClient().AsIChatClient(deployment)`, `ChatOptions.Reasoning` with `Output = ReasoningOutput.Full` (**not** `Summary` — M.E.AI.OpenAI 10.8.3 maps it to summary verbosity "concise", which gpt-5-series deployments reject; `Full` maps to "detailed"); needs a reasoning-capable deployment and `NoWarn OPENAI001` (the Responses surface is still `[Experimental]` in OpenAI 2.15). The demo renders a dim live tail of `AssistantStatusSnapshot.ReasoningText` under the status header.
 - `docs\` — developer documentation (getting-started, architecture, mcp, agents, ui) plus worked examples in `docs\examples\`.
 - `releases\` — per-release notes (`v{version}.md`, matching the release-tag convention); a new file is required for every version bump.
-- Build infrastructure: `Directory.Build.props` (warnings as errors, C# 14, deterministic builds, XML docs required), `Directory.Packages.props` (**central package management — all versions live here**), `global.json` (SDK pin), `.editorconfig` (style rules; `CA2007` is an error in the library, off in tests via `tests\.editorconfig`), `tests\Directory.Build.props` (test projects are non-packable and exempt from XML docs).
+- Build infrastructure: `Directory.Build.props` (warnings as errors, `LangVersion` latest = C# 15 on SDK 11, deterministic builds, XML docs required), `Directory.Packages.props` (**central package management — all versions live here**), `global.json` (SDK pin, .NET 11 SDK), `.editorconfig` (style rules; `CA2007` is an error in the library, off in tests via `tests\.editorconfig`), `tests\Directory.Build.props` (test projects are non-packable and exempt from XML docs).
 
 ## Build, test, run
 
 ```bash
-dotnet build                                     # compile (net10.0, warnings are errors)
+dotnet build                                     # compile (net10.0 + net11.0, warnings are errors)
 dotnet test                                      # unit tests + integration tests (integration auto-skips)
 dotnet test --solution Andes.Extensions.slnx     # same, naming the solution (MTP mode: positional "dotnet test Andes.Extensions.slnx" no longer works)
 dotnet pack Andes.Extensions.AI -c Release       # produce core nupkg + snupkg
@@ -101,13 +101,13 @@ Integration tests run for real only when `tests\Andes.Extensions.AI.Integration.
 ## Conventions
 
 - **Central package management**: never put a `Version` on a `PackageReference`; add/update pins in `Directory.Packages.props`. Use latest **stable** package versions only (no pre-release).
-- The library targets **net10.0 only**; C# 14 features are welcome. Honor `.editorconfig` — it enforces the naming rules and `CA2007` as errors.
+- The four packages and the four unit-test projects multi-target **`net10.0;net11.0`** (unit tests run on both runtimes); the integration tests, `TestMcpServer`, and the samples target `net11.0` only (the MCP integration test loads `TestMcpServer.dll` from its own output folder, so those two must share a TFM). Building needs the .NET 11 SDK, and CI also installs the .NET 10 runtime for the `net10.0` test runs. Use only language features that compile for `net10.0`. Honor `.editorconfig` — it enforces the naming rules and `CA2007` as errors.
 - `ConfigureAwait(false)` on every `await` in the library (enforced by CA2007-as-error); not required in tests.
 - Events and logs must never carry prompt content, tool arguments, or tool results. Tool-argument capture exists only behind `ToolTrackingOptions.IncludeToolArguments` (default `false`).
 - Observer callbacks are isolated so a faulty `IChatProgressObserver` cannot corrupt the response stream — the one documented case where an exception is caught and not rethrown.
 - Public API changes require XML docs (missing docs fail the build) and a matching update under `docs\`.
 - Packaging metadata lives in each package's csproj; `dotnet pack -c Release` must produce the nupkg + snupkg with the README embedded (root README for core, each satellite's own `README.md` for the satellites).
-- The four packages version in **lockstep** (all `0.15.0` today); each satellite's `ProjectReference` to core becomes a `>= {version}` NuGet dependency automatically.
+- The four packages version in **lockstep** (all `0.16.0` today); each satellite's `ProjectReference` to core becomes a `>= {version}` NuGet dependency automatically.
 - **Release notes**: every version bump (package csprojs or a new release tag) needs `releases/v{version}.md`, authored by `andes-se-technical-writer`, documenting what was added, changed, and fixed relative to the previous release. Every claim must trace to git history or current sources — never invent dates or features.
 - Integration tests authenticate with an API key from the gitignored `appsettings.integration.json` by explicit choice, not `DefaultAzureCredential`.
 - Microsoft.Extensions.AI and Agent Framework APIs move quickly: check `microsoft-learn`, and the dotnet/extensions sources through `context7`, before relying on memory.

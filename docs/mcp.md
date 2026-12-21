@@ -9,14 +9,14 @@ This guide covers installation, how classification and the progress bridge work,
 
 ## Prerequisites and installation
 
-- .NET SDK **10.0** or later (the package targets `net10.0`).
+- .NET SDK **10.0** or later (the package targets `net10.0` and `net11.0`).
 - The core pipeline from [Getting started](getting-started.md) — `UseToolTracking()` before `UseFunctionInvocation()`.
 
 ```shell
 dotnet add package Andes.Extensions.AI.Mcp
 ```
 
-Installing the package brings in the core `Andes.Extensions.AI` package (>= 0.15.0) and [`ModelContextProtocol.Core`](https://www.nuget.org/packages/ModelContextProtocol.Core) (>= 2.4.0). Apps that build MCP clients or servers with the full `ModelContextProtocol` package are unaffected — the satellite only needs the Core types.
+Installing the package brings in the core `Andes.Extensions.AI` package (>= 0.16.0) and [`ModelContextProtocol.Core`](https://www.nuget.org/packages/ModelContextProtocol.Core) (>= 2.5.0). The satellite only needs the Core types, but if your app also references the full `ModelContextProtocol` package, upgrade it to 2.5.0 or later: it pins `ModelContextProtocol.Core` to exactly its own version, so `ModelContextProtocol` 2.4.0 or earlier fails restore with NU1107 (version conflict) next to this package. A direct `ModelContextProtocol.Core` reference below 2.5.0 fails with NU1605 (package downgrade) instead.
 
 ## Quickstart
 
