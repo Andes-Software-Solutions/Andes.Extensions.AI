@@ -24,7 +24,7 @@
          floating above that version risks the same failure at run time. Bump OpenAI only together with a
          Microsoft.Extensions.AI.OpenAI release built against the newer OpenAI. -->
     <PackageVersion Include="OpenAI" Version="2.15.0" />
-    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="Spectre.Console" Version="0.58.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
